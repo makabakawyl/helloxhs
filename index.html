@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手工趋势运营 | 小红书岗位候选人</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* 基础样式重置 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; line-height: 1.6; color: #333; background-color: #f9f0e6; }
+        
+        /* 导航栏样式 */
+        .main-nav {
+            position: fixed; top: 0; width: 100%; background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px); box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1); z-index: 1000;
+        }
+        .nav-content {
+            max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between;
+            align-items: center; padding: 1rem 2rem;
+        }
+        .logo { font-family: 'Caveat', cursive; font-size: 1.8rem; color: #5C6BC0; font-weight: 700; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: #555; font-weight: 500; transition: color 0.3s; padding: 0.5rem 0; }
+        .nav-links a:hover { color: #5C6BC0; }
+        
+        /* 标签页容器 */
+        .tabs-container { max-width: 1200px; margin: 5rem auto 2rem; padding: 0 2rem; }
+        .tabs-header {
+            display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid #e0e0e0; overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 0.8rem 1.5rem; background: none; border: none; border-bottom: 3px solid transparent;
+            font-family: 'Inter', sans-serif; font-size: 1rem; color: #666; cursor: pointer; transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .tab-btn.active { color: #5C6BC0; border-bottom-color: #5C6BC0; font-weight: 600; }
+        .tab-btn:hover:not(.active) { color: #3F51B5; }
+        .tab-content { display: none; animation: fadeIn 0.5s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 首页样式 */
+        .hero {
+            min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; background: linear-gradient(135deg, #F9F0E6 0%, #F5F5DC 100%); padding: 4rem 2rem;
+            border-radius: 20px; position: relative; overflow: hidden;
+        }
+        .hero:before {
+            content: ''; position: absolute; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(163, 193, 173, 0.1) 0%, transparent 70%);
+            top: 10%; right: 10%; border-radius: 50%;
+        }
+        .hero:after {
+            content: ''; position: absolute; width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(255, 107, 139, 0.1) 0%, transparent 70%);
+            bottom: 20%; left: 10%; border-radius: 50%;
+        }
+        .handwritten { font-family: 'Caveat', cursive; font-size: 2.5rem; color: #5C6BC0; line-height: 1.4; }
+        .hero-subtitle { font-size: 1.2rem; color: #666; margin: 1.5rem 0 2.5rem; font-weight: 300; }
+        .nav-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .nav-button {
+            display: inline-block; padding: 0.8rem 1.5rem; background: #5C6BC0; color: white;
+            text-decoration: none; border-radius: 8px; font-weight: 500; transition: all 0.3s; border: 2px solid #5C6BC0;
+        }
+        .nav-button:hover { background: #3F51B5; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(63, 81, 181, 0.2); }
+        
+        /* 趋势分析页样式 */
+        .trend-analysis { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05); }
+        .section-title { font-family: 'Caveat', cursive; font-size: 2.2rem; color: #5C6BC0; margin-bottom: 1.5rem; text-align: center; }
+        .case-header { text-align: center; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 2px solid #e0e0e0; }
+        .case-title { font-size: 1.8rem; color: #333; margin-bottom: 0.5rem; }
+        .case-meta { display: flex; justify-content: center; gap: 2rem; color: #666; font-size: 0.9rem; }
+        .insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .insight-card { background: #f8f9fa; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #5C6BC0; }
+        .insight-card h3 { color: #333; margin-bottom: 1rem; font-size: 1.1rem; }
+        .data-showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .data-item { text-align: center; padding: 1.5rem; background: #f0f7ff; border-radius: 10px; }
+        .data-item h4 { color: #3F51B5; margin-bottom: 0.5rem; }
+        .strategy-list { list-style: none; margin: 2rem 0; }
+        .strategy-list li { padding: 0.8rem 0; padding-left: 1.5rem; position: relative; }
+        .strategy-list li:before { content: '→'; position: absolute; left: 0; color: #5C6BC0; font-weight: bold; }
+        .conclusion-box { background: linear-gradient(135deg, #5C6BC0, #3F51B5); color: white; padding: 2rem; border-radius: 10px; margin-top: 2rem; text-align: center; }
+        
+        /* 活动案例页样式 */
+        .projects-section { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05); }
+        .project-card {
+            background: white; border-radius: 15px; padding: 2rem; margin-bottom: 2rem; border: 1px solid #e0e0e0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .project-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); }
+        .project-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .project-icon { font-size: 1.5rem; width: 50px; height: 50px; background: #5C6BC0; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .project-title { font-size: 1.5rem; color: #333; }
+        .star-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin: 1.5rem 0; }
+        .star-item { background: #f8f9fa; padding: 1rem; border-radius: 8px; }
+        .star-item h4 { color: #5C6BC0; margin-bottom: 0.5rem; }
+        .action-item { margin: 0.5rem 0; padding-left: 1.2rem; position: relative; }
+        .action-item:before { content: '•'; position: absolute; left: 0; color: #5C6BC0; }
+        .summary-box { background: #f0f7ff; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; border-left: 4px solid #5C6BC0; }
+        
+        /* 关于我样式 */
+        .about-section { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05); }
+        .profile-header { text-align: center; margin-bottom: 2rem; }
+        .quote { font-family: 'Caveat', cursive; font-size: 1.8rem; color: #5C6BC0; margin-bottom: 2rem; text-align: center; }
+        .profile-details { max-width: 800px; margin: 0 auto; }
+        .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0; }
+        .detail-item { padding: 1.5rem; background: #f8f9fa; border-radius: 10px; }
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .skill-item { background: white; padding: 1rem; border-radius: 8px; text-align: center; border: 1px solid #e0e0e0; }
+        
+        /* 联系我样式 */
+        .contact-section { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05); }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .contact-info { padding: 2rem; background: #f8f9fa; border-radius: 15px; }
+        .contact-method { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+        .contact-icon { width: 40px; height: 40px; background: #5C6BC0; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .cover-letter { padding: 2rem; background: #f0f7ff; border-radius: 15px; }
+        .letter-content { line-height: 1.8; color: #333; }
+        .letter-signature { margin-top: 2rem; text-align: right; font-style: italic; }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero { min-height: 60vh; padding: 3rem 1rem; }
+            .handwritten { font-size: 2rem; }
+            .tabs-header { flex-wrap: wrap; }
+            .tab-btn { flex: 1; min-width: 120px; text-align: center; }
+            .nav-buttons { flex-direction: column; align-items: center; }
+            .nav-button { width: 100%; max-width: 300px; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .star-grid { grid-template-columns: 1fr; }
+            .details-grid { grid-template-columns: 1fr; }
+            .insight-grid { grid-template-columns: 1fr; }
+            .trend-analysis, .projects-section, .about-section, .contact-section { padding: 1.5rem; }
+            .case-meta { flex-direction: column; gap: 0.5rem; }
+        }
+        @media (max-width: 480px) {
+            .hero-subtitle { font-size: 1rem; }
+            .section-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="main-nav">
+        <div class="nav-content">
+            <div class="logo">手作运营人</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="switchTab('tab1')">首页</a></li>
+                <li><a href="#" onclick="switchTab('tab2')">趋势洞察</a></li>
+                <li><a href="#" onclick="switchTab('tab3')">活动案例</a></li>
+                <li><a href="#" onclick="switchTab('tab4')">关于我</a></li>
+                <li><a href="#" onclick="switchTab('tab5')">联系我</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 标签页容器 -->
+    <div class="tabs-container">
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab('tab1')">🏠 首页</button>
+            <button class="tab-btn" onclick="switchTab('tab2')">📈 趋势洞察</button>
+            <button class="tab-btn" onclick="switchTab('tab3')">🎯 活动案例</button>
+            <button class="tab-btn" onclick="switchTab('tab4')">👤 关于我</button>
+            <button class="tab-btn" onclick="switchTab('tab5')">✉️ 联系我</button>
+        </div>
+
+        <!-- TAB 1: 首页 -->
+        <div id="tab1" class="tab-content active">
+            <section class="hero">
+                <h1 class="handwritten">我不仅爱做手工，<br>更爱研究'它为何而火'。</h1>
+                <p class="hero-subtitle">让趋势被看见，让创作被赋能 | 手工趋势运营候选人</p>
+                <div class="nav-buttons">
+                    <a href="#" onclick="switchTab('tab2')" class="nav-button">📈 探索趋势洞察</a>
+                    <a href="#" onclick="switchTab('tab3')" class="nav-button">🎯 查看活动案例</a>
+                    <a href="#" onclick="switchTab('tab4')" class="nav-button">👤 查看我的简历</a>
+                    <a href="javascript:void(0);" onclick="downloadResume()" class="nav-button">📥 下载简历PDF</a>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: 趋势洞察页 -->
+        <div id="tab2" class="tab-content">
+            <section class="trend-analysis">
+                <h2 class="section-title">手工趋势深度分析</h2>
+                
+                <div class="case-header">
+                    <h3 class="case-title">拼豆爆火启示录 | 情绪出口→社交货币</h3>
+                    <div class="case-meta">
+                        <span>📅 周期：2024年Q1-Q3</span>
+                        <span>📈 搜索量环比+320%</span>
+                    </div>
+                </div>
+
+                <div class="insight-grid">
+                    <div class="insight-card">
+                        <h3>👤 用户画像</h3>
+                        <p>18-24岁女性，学生/职场新人，追求仪式感与自我表达</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>💆‍♀️ 情绪价值</h3>
+                        <p>解压/治愈需求，即时成就感，掌控感与心流体验</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>🎪 社交货币</h3>
+                        <p>晒图获赞，圈层归属，话题标签带来的认同感</p>
+                    </div>
+                    <div class="insight-card">
+                        <h3>📱 平台机制</h3>
+                        <p>算法推荐倾斜，高完播率内容，教程范式易传播</p>
+                    </div>
+                </div>
+
+                <div class="data-showcase">
+                    <div class="data-item">
+                        <h4>热门话题</h4>
+                        <p>#拼豆情绪 #治愈 #教程 #盲盒 #礼物</p>
+                    </div>
+                    <div class="data-item">
+                        <h4>搜索趋势</h4>
+                        <p>1月→9月，增长320%</p>
+                    </div>
+                    <div class="data-item">
+                        <h4>评论情感</h4>
+                        <p>正面88% | 中性10% | 负面2%</p>
+                    </div>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem; color: #333;">🎯 可落地策略</h3>
+                <ul class="strategy-list">
+                    <li><strong>拼豆情绪主题周：</strong>以"颜色代表情绪"发起UGC征集，打造话题爆款</li>
+                    <li><strong>拼豆盲盒挑战赛：</strong>KOL教程+用户@好友参与，实现裂变传播</li>
+                    <li><strong>手作治愈所IP：</strong>结合"周一症候群"等情绪热点，推出解压手作包</li>
+                </ul>
+
+                <div class="conclusion-box">
+                    <h3 style="color: white; margin-bottom: 1rem;">💎 核心运营公式</h3>
+                    <p style="font-size: 1.2rem;">手工趋势运营 = 情绪痛点 × 内容范式 × 圈层联动</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 3: 活动案例页 -->
+        <div id="tab3" class="tab-content">
+            <section class="projects-section">
+                <h2 class="section-title">活动策划案例</h2>
+
+                <!-- 案例A -->
+                <div class="project-card">
+                    <div class="project-header">
+                        <div class="project-icon">📦</div>
+                        <h3 class="project-title">京东APP · 异业活动招商与运营</h3>
+                    </div>
+
+                    <div class="star-grid">
+                        <div class="star-item">
+                            <h4>S（背景）</h4>
+                            <p>提升到综/外卖等类目GMV，需策划差异化活动吸引用户</p>
+                        </div>
+                        <div class="star-item">
+                            <h4>T（目标）</h4>
+                            <p>单场活动销量冲全国TOP1，提升商家自运营效率</p>
+                        </div>
+                    </div>
+
+                    <h4 style="color: #333; margin: 1.5rem 0 1rem;">A（行动）</h4>
+                    <div class="action-item">【洞察需求】分析目标用户（白领/宝妈/运动社交）的"省心、一站式"购物心智</div>
+                    <div class="action-item">【策划联动】与职场/马拉松平台异业合作，打造"一公里消费""随手动起来"</div>
+                    <div class="action-item">【数据驱动】定制商家运营手册，用VLOOKUP/Power BI监控核心指标，及时优化</div>
+
+                    <div class="star-item" style="margin-top: 1.5rem;">
+                        <h4>R（结果）</h4>
+                        <p>单场销量全国TOP1，自运营效率提升30%</p>
+                    </div>
+                </div>
+
+                <!-- 案例B -->
+                <div class="project-card">
+                    <div class="project-header">
+                        <div class="project-icon">🎤</div>
+                        <h3 class="project-title">大学生艺术团 · 校级歌手大赛</h3>
+                    </div>
+
+                    <div class="star-grid">
+                        <div class="star-item">
+                            <h4>S（背景）</h4>
+                            <p>传统校园活动影响力有限，需破圈吸引全校参与</p>
+                        </div>
+                        <div class="star-item">
+                            <h4>T（目标）</h4>
+                            <p>提升活动声量，吸引品牌赞助，实现线上线下联动</p>
+                        </div>
+                    </div>
+
+                    <h4 style="color: #333; margin: 1.5rem 0 1rem;">A（行动）</h4>
+                    <div class="action-item">【内容包装】将比赛定位为"校园新声代"，设计系列预热海报与故事短视频</div>
+                    <div class="action-item">【资源整合】成功联动美年达、新东方等品牌赞助，并接入抖音/小红书直播</div>
+                    <div class="action-item">【用户运营】设置"最佳人气奖"线上投票，激发参赛者拉票，提升互动</div>
+
+                    <div class="star-item" style="margin-top: 1.5rem;">
+                        <h4>R（结果）</h4>
+                        <p>现场参与2000+人，线上观看3w+，赞助收入1w+，活动曝光5w+</p>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <h4 style="color: #5C6BC0; margin-bottom: 1rem;">🔗 关联性总结</h4>
+                    <p>我的活动策划，始终始于对"人"与"趋势"的深度洞察。无论是商业活动还是校园项目，都以用户需求为核心，结合平台趋势，实现有效传播和转化。</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 4: 关于我页 -->
+        <div id="tab4" class="tab-content">
+            <section class="about-section">
+                <div class="profile-header">
+                    <h2 class="section-title">关于我 & 简历精要</h2>
+                </div>
+
+                <div class="quote">"一个用数据解读热爱，用策划放大热爱的运营人。"</div>
+
+                <div class="profile-details">
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <h3 style="color: #5C6BC0; margin-bottom: 1rem;">🎓 教育背景</h3>
+                            <p><strong>上海理工大学</strong> · 会计学学士</p>
+                            <p>主修：市场营销、Python应用</p>
+                        </div>
+                        <div class="detail-item">
+                            <h3 style="color: #5C6BC0; margin-bottom: 1rem;">🧶 手工热爱</h3>
+                            <p>10年手工重度爱好者</p>
+                            <p>拼豆/橡皮章/创意物料/应援物/编织/手帐/手工改造</p>
+                        </div>
+                    </div>
+
+                    <h3 style="color: #333; margin: 2rem 0 1rem;">🎯 核心能力（对标岗位JD）</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <h4 style="color: #5C6BC0;">✅ 网感与审美</h4>
+                            <p>小红书安利单帖破万，京东活动海报点击率+20%</p>
+                        </div>
+                        <div class="detail-item">
+                            <h4 style="color: #5C6BC0;">✅ 用户与情绪洞察</h4>
+                            <p>能精准提炼"拼豆爆火"背后的社会情绪与需求</p>
+                        </div>
+                        <div class="detail-item">
+                            <h4 style="color: #5C6BC0;">✅ 自驱与抗压</h4>
+                            <p>独立操盘得物300万+GMV大促，日均监控10+数据维度</p>
+                        </div>
+                        <div class="detail-item">
+                            <h4 style="color: #5C6BC0;">✅ 活动策划</h4>
+                            <p>线上线下10+场活动经验，从策划、招商、执行到复盘全链路</p>
+                        </div>
+                    </div>
+
+                    <h3 style="color: #333; margin: 2rem 0 1rem;">📁 技能与工具</h3>
+                    <div class="skills-grid">
+                        <div class="skill-item">MS Office (VLOOKUP, Power BI)</div>
+                        <div class="skill-item">英语CET-6</div>
+                        <div class="skill-item">Python基础应用</div>
+                        <div class="skill-item">多个AI工具使用</div>
+                        <div class="skill-item">页面设计/图片视频生成</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 5: 联系我页 -->
+        <div id="tab5" class="tab-content">
+            <section class="contact-section">
+                <h2 class="section-title">联系我</h2>
+                
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3 style="color: #5C6BC0; margin-bottom: 1.5rem;">📬 联系方式</h3>
+                        
+                        <div class="contact-method">
+                            <div class="contact-icon">📧</div>
+                            <div>
+                                <h4 style="color: #333;">邮箱</h4>
+                                <p>1870119143@qq.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <div class="contact-icon">💬</div>
+                            <div>
+                                <h4 style="color: #333;">微信</h4>
+                                <p>BAKE021230</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <div class="contact-icon">📥</div>
+                            <div>
+                                <h4 style="color: #333;">简历下载</h4>
+                                <p><a href="javascript:void(0);" onclick="downloadResume()" style="color: #5C6BC0; text-decoration: none;">点击下载PDF简历</a></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cover-letter">
+                        <h3 style="color: #5C6BC0; margin-bottom: 1.5rem;">📄 求职信</h3>
+                        <div class="letter-content">
+                            <p>尊敬的小红书招聘团队：</p>
+                            <br>
+                            <p>我不仅是手工的"体验者"，更是趋势的"解读者"与"操盘手"。当我痴迷于用拼豆解构情绪时，我更在思考它为何能成为2024年的爆款；当我为京东策划异业活动时，我始终在寻找目标用户最深层的情绪共鸣点。</p>
+                            <br>
+                            <p>我坚信，优秀的手工趋势运营，是"审美、数据、同理心、执行力"的结合体：</p>
+                            <ul style="margin: 1rem 0 1rem 1.5rem;">
+                                <li>我的审美与网感，让我能识别有潜力的手作品类与内容形式</li>
+                                <li>我的数据与运营经验，让我能将洞察转化为可复制的增长策略</li>
+                                <li>我作为重度爱好者的热情与自驱力，是我持续深耕并赋能创作者的最大动力</li>
+                            </ul>
+                            <p>附件是我的简历，而这个网站是我能力的浓缩。期待能有机会，与小红书一起，发现并点亮下一个手工趋势。</p>
+                        </div>
+                        <div class="letter-signature">
+                            <p>此致<br>敬礼！<br><br>[王奕霖]</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[onclick="switchTab('${tabId}')"]`).classList.add('active');
+        }
+        
+        function downloadResume() {
+            alert("简历下载请看申请附件");
+        }
+    </script>
+</body>
+</html>
